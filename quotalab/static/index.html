@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#21192f">
+  <title>QuotaLab · Request admission simulator</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to simulator</a>
+  <header class="mast">
+    <div class="wrap mast-inner"><a class="wordmark" href="/"><span aria-hidden="true"></span>QuotaLab</a><span>API rate limits</span></div>
+  </header>
+  <main class="wrap" id="main">
+    <section class="intro">
+      <h1>A fair budget for every client.</h1>
+      <p>Replay the same requests through two rate limits. See which requests pass, which get a 429, and when they could retry.</p>
+    </section>
+    <div class="workspace">
+      <form id="settings">
+        <h2>Set the quota</h2>
+        <fieldset id="fields">
+          <label class="input">Request trace
+            <select id="scenario">
+              <option value="burst" data-summary="An inventory sync sends several requests together, then resumes in smaller batches.">Burst and refill</option>
+              <option value="boundary" data-summary="An import job retries on either side of the first rolling-window expiry.">Window boundary</option>
+              <option value="neighbor" data-summary="A busy tenant shares request timestamps with a quieter app. Each gets its own quota.">Noisy neighbor</option>
+            </select>
+          </label>
+          <p class="hint" id="scenario-help">An inventory sync sends several requests together, then resumes in smaller batches.</p>
+          <div class="pair">
+            <label class="input">Requests per window
+              <input id="limit" type="number" min="1" max="100" step="1" value="6" required>
+            </label>
+            <label class="input">Window (ms)
+              <input id="window" type="number" min="100" max="60000" step="1" value="10000" required>
+            </label>
+          </div>
+          <label class="input">Bucket capacity
+            <input id="capacity" type="number" min="1" max="100" step="1" value="6" required aria-describedby="bucket-help">
+          </label>
+          <p class="hint" id="bucket-help">The token bucket starts full. Its refill rate follows the same requests-per-window setting.</p>
+          <details>
+            <summary>Use a CSV trace</summary>
+            <p>Use <code>arrival_ms,client</code> with rows in time order. Choose up to 1,200 requests from an example or your own test fixture.</p>
+            <p><a href="/api/sample.csv" download="sample-requests.csv">Download sample CSV</a></p>
+            <label class="input">Choose trace file<input id="source" type="file" accept=".csv,text/csv"></label>
+            <button type="button" class="text-btn" id="clear-file" disabled>Use the preset instead</button>
+          </details>
+          <button type="submit" class="primary">Run comparison <span aria-hidden="true">→</span></button>
+        </fieldset>
+        <p id="status" role="status">Preparing the first replay…</p>
+      </form>
+
+      <section id="report" class="report" aria-labelledby="report-title" hidden>
+        <div class="report-head">
+          <div><h2 id="report-title">Replay results</h2><p id="example"></p></div>
+          <button id="save" type="button" class="outline">Export JSON</button>
+        </div>
+        <p id="insight" class="insight"></p>
+        <div id="summaries" class="summaries"></div>
+
+        <section class="history" aria-labelledby="history-title">
+          <div class="history-head">
+            <div><h3 id="history-title">Requests over time</h3><p>Choose a time interval to inspect its decisions.</p></div>
+            <label class="input">Client<select id="client"><option value="">All clients</option></select></label>
+          </div>
+          <div class="keys" aria-hidden="true"><span class="bucket">Token bucket</span><span class="log">Sliding window</span><span class="blocked">Blocked</span></div>
+          <div class="timeline" id="timeline" role="group" aria-label="Filter by elapsed time"></div>
+          <div class="axis"><span id="left"></span><span id="right"></span></div>
+          <div class="table-controls">
+            <p id="table-title"></p>
+            <label class="input">Filter outcomes
+              <select id="outcome"><option value="all">All decisions</option><option value="different">Policies disagree</option><option value="blocked">Blocked by either</option></select>
+            </label>
+          </div>
+          <div class="table-wrap" role="region" aria-label="Request decisions" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">Arrival</th><th scope="col">Client</th><th scope="col">Token bucket</th><th scope="col">Sliding window</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <nav id="pages" class="pager" aria-label="Request pages">
+            <button id="prev" type="button" class="outline">Previous</button><span id="page"></span><button id="next" type="button" class="outline">Next</button>
+          </nav>
+        </section>
+        <details class="reading">
+          <summary>How the policies work</summary>
+          <p>The token bucket refills steadily and allows an initial burst up to capacity. The sliding window allows up to the request limit in every rolling window. Both apply separately to each client.</p>
+          <p>A blocked request shows the earliest wait under the replayed state. The optional HTTP Retry-After delay rounds that wait up to whole seconds. A new request from the same client can change the estimate.</p>
+        </details>
+      </section>
+    </div>
+    <footer>Local trace replay. QuotaLab never sends the requests in a trace.</footer>
+  </main>
+</body>
+</html>
