@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#21192f">
+  <meta name="theme-color" content="#142535">
   <title>QuotaLab · Request admission simulator</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
@@ -13,10 +13,10 @@
   <header class="mast">
     <div class="wrap mast-inner"><a class="wordmark" href="/"><span aria-hidden="true"></span>QuotaLab</a><span>API rate limits</span></div>
   </header>
-  <main class="wrap" id="main">
+  <main class="wrap" id="main" tabindex="-1">
     <section class="intro">
-      <h1>A fair budget for every client.</h1>
-      <p>Replay the same requests through two rate limits. See which requests pass, which get a 429, and when they could retry.</p>
+      <h1>API rate limit replay</h1>
+      <p>Compare token bucket and sliding window policies against the same request trace.</p>
     </section>
     <div class="workspace">
       <form id="settings">
