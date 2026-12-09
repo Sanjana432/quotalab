@@ -41,3 +41,5 @@ A blocked decision reports the earliest wait with no intervening requests from t
 ## Interview discussion
 
 A token bucket trades an exact rolling ceiling for bounded per-client state and smoother refill. The exact sliding window provides that ceiling and retains up to one timestamp per admitted request in the window. Runtime is linear in trace length under either policy because each admitted timestamp enters and leaves the log at most once. The demo assumes a single ordered clock and fresh state per run. A production gateway would also need shared atomic updates, client authentication, an expiry strategy for inactive client state, and tests under concurrent requests.
+
+[Engineering walkthrough](ENGINEERING.md) covers a reproducible comparison, the expected evidence, and the model boundary.
